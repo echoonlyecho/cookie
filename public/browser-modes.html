@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>浏览器模式 Cookie 演示</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      h1 {
+        color: #4a5568;
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .demo-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-left: 4px solid #667eea;
+      }
+
+      button {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 5px;
+        transition: background 0.3s;
+      }
+
+      button:hover {
+        background: #5a67d8;
+      }
+
+      .result {
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 5px;
+        padding: 15px;
+        margin-top: 15px;
+        white-space: pre-wrap;
+        font-family: "Courier New", monospace;
+        font-size: 13px;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🌐 浏览器模式 Cookie 演示</h1>
+    </div>
+  </body>
+</html>
+        
+        <div class="nav-back">
+            <a href="index.html">← 返回主页</a>
+        </div>
+
+        <!-- 浏览器检测 -->
+        <div class="demo-section">
+            <h2>1. 浏览器环境检测</h2>
+            <button onclick="detectBrowserInfo()">检测浏览器信息</button>
+            <button onclick="detectIncognitoMode()">检测隐身模式</button>
+            <button onclick="detectCookieSupport()">检测 Cookie 支持</button>
+            <div id="browserResult" class="result"></div>
+        </div>
+
+        <!-- 正常模式 vs 隐身模式 -->
+        <div class="demo-section">
+            <h2>2. 正常模式 vs 隐身模式对比</h2>
+            <button onclick="testNormalMode()">正常模式测试</button>
+            <button onclick="testIncognitoMode()">隐身模式测试</button>
+            <button onclick="compareStorageMethods()">存储方式对比</button>
+            <div id="modeResult" class="result"></div>
+        </div>
+
+        <!-- 第三方 Cookie 策略 -->
+        <div class="demo-section">
+            <h2>3. 第三方 Cookie 策略演示</h2>
+            <button onclick="testThirdPartyCookies()">测试第三方 Cookie</button>
+            <button onclick="demonstrateBrowserPolicies()">浏览器策略对比</button>
+            <button onclick="showWorkarounds()">显示解决方案</button>
+            <div id="thirdPartyResult" class="result"></div>
+        </div>
+
+        <!-- 存储限制测试 -->
+        <div class="demo-section">
+            <h2>4. 存储限制和性能测试</h2>
+            <button onclick="testCookieLimits()">测试 Cookie 限制</button>
+            <button onclick="testStorageQuota()">测试存储配额</button>
+            <button onclick="performanceTest()">性能对比测试</button>
+            <div id="limitsResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        // 浏览器信息检测
+        function detectBrowserInfo() {
+            const userAgent = navigator.userAgent;
+            const browserInfo = {
+                userAgent: userAgent,
+                cookieEnabled: navigator.cookieEnabled,
+                language: navigator.language,
+                platform: navigator.platform,
+                onLine: navigator.onLine
+            };
+
+            let browserName = 'Unknown';
+            let version = 'Unknown';
+
+            if (userAgent.includes('Chrome')) {
+                browserName = 'Chrome';
+                const match = userAgent.match(/Chrome\/(\d+)/);
+                version = match ? match[1] : 'Unknown';
+            } else if (userAgent.includes('Firefox')) {
+                browserName = 'Firefox';
+                const match = userAgent.match(/Firefox\/(\d+)/);
+                version = match ? match[1] : 'Unknown';
+            } else if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) {
+                browserName = 'Safari';
+                const match = userAgent.match(/Version\/(\d+)/);
+                version = match ? match[1] : 'Unknown';
+            }
+
+            let output = `🔍 浏览器环境信息:\n\n`;
+            output += `浏览器: ${browserName} ${version}\n`;
+            output += `Cookie 支持: ${browserInfo.cookieEnabled ? '✅ 启用' : '❌ 禁用'}\n`;
+            output += `语言: ${browserInfo.language}\n`;
+            output += `平台: ${browserInfo.platform}\n`;
+            output += `在线状态: ${browserInfo.onLine ? '✅ 在线' : '❌ 离线'}\n\n`;
+
+            // 检测特殊功能
+            output += `🔧 功能支持:\n`;
+            output += `localStorage: ${typeof Storage !== 'undefined' ? '✅' : '❌'}\n`;
+            output += `sessionStorage: ${typeof sessionStorage !== 'undefined' ? '✅' : '❌'}\n`;
+            output += `indexedDB: ${typeof indexedDB !== 'undefined' ? '✅' : '❌'}\n`;
+            output += `WebSQL: ${typeof openDatabase !== 'undefined' ? '✅' : '❌'}\n`;
+
+            displayResult('browserResult', output);
+        } 
+       // 隐身模式检测
+        function detectIncognitoMode() {
+            let output = `🕵️ 隐身模式检测:\n\n`;
+
+            // 方法1: localStorage 检测
+            try {
+                localStorage.setItem('incognito_test', 'test');
+                localStorage.removeItem('incognito_test');
+                output += `localStorage 测试: ✅ 可用 (可能非隐身模式)\n`;
+            } catch (e) {
+                output += `localStorage 测试: ❌ 不可用 (可能是隐身模式)\n`;
+            }
+
+            // 方法2: sessionStorage 配额检测
+            try {
+                const testData = 'x'.repeat(1024 * 1024); // 1MB
+                sessionStorage.setItem('quota_test', testData);
+                sessionStorage.removeItem('quota_test');
+                output += `sessionStorage 配额: ✅ 正常 (可能非隐身模式)\n`;
+            } catch (e) {
+                output += `sessionStorage 配额: ❌ 受限 (可能是隐身模式)\n`;
+            }
+
+            // 方法3: indexedDB 检测
+            if ('indexedDB' in window) {
+                const request = indexedDB.open('incognito_test', 1);
+                request.onsuccess = function() {
+                    output += `indexedDB 测试: ✅ 可用\n`;
+                    displayResult('browserResult', output + `\n💡 综合判断: 可能处于正常模式`);
+                };
+                request.onerror = function() {
+                    output += `indexedDB 测试: ❌ 不可用\n`;
+                    displayResult('browserResult', output + `\n💡 综合判断: 可能处于隐身模式`);
+                };
+            } else {
+                output += `indexedDB: ❌ 不支持\n`;
+                displayResult('browserResult', output);
+            }
+
+            output += `\n📋 隐身模式特点:\n`;
+            output += `- Cookie 在关闭窗口后立即删除\n`;
+            output += `- localStorage 可能被禁用或受限\n`;
+            output += `- 第三方 Cookie 更严格地被阻止\n`;
+            output += `- 某些 API 可能不可用或受限`;
+
+            displayResult('browserResult', output);
+        }
+
+        // Cookie 支持检测
+        function detectCookieSupport() {
+            let output = `🍪 Cookie 支持检测:\n\n`;
+
+            // 基本 Cookie 支持
+            output += `基本支持: ${navigator.cookieEnabled ? '✅ 启用' : '❌ 禁用'}\n`;
+
+            // 测试设置和读取
+            const testCookieName = 'cookie_support_test';
+            const testValue = 'test_' + Date.now();
+
+            try {
+                document.cookie = `${testCookieName}=${testValue}; path=/`;
+                const cookies = document.cookie;
+                const canRead = cookies.includes(testCookieName);
+
+                output += `设置测试: ✅ 成功\n`;
+                output += `读取测试: ${canRead ? '✅ 成功' : '❌ 失败'}\n`;
+
+                // 清理测试 Cookie
+                document.cookie = `${testCookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+
+            } catch (error) {
+                output += `设置测试: ❌ 失败 - ${error.message}\n`;
+            }
+
+            // 第三方 Cookie 检测
+            output += `\n🔒 第三方 Cookie 策略:\n`;
+            
+            const userAgent = navigator.userAgent;
+            if (userAgent.includes('Chrome')) {
+                output += `Chrome: 默认阻止第三方 Cookie (2024+)\n`;
+            } else if (userAgent.includes('Firefox')) {
+                output += `Firefox: 增强跟踪保护默认开启\n`;
+            } else if (userAgent.includes('Safari')) {
+                output += `Safari: 智能防跟踪 (ITP) 默认开启\n`;
+            }
+
+            displayResult('browserResult', output);
+        }
+
+        // 正常模式测试
+        function testNormalMode() {
+            let output = `🌐 正常模式 Cookie 行为测试:\n\n`;
+
+            // 设置各种类型的 Cookie
+            const timestamp = Date.now();
+            
+            // 会话 Cookie
+            document.cookie = `session_normal=session_${timestamp}; path=/`;
+            
+            // 持久 Cookie
+            const expireDate = new Date();
+            expireDate.setTime(expireDate.getTime() + (24 * 60 * 60 * 1000)); // 24小时
+            document.cookie = `persistent_normal=persistent_${timestamp}; expires=${expireDate.toUTCString()}; path=/`;
+
+            // 读取 Cookie
+            const cookies = document.cookie;
+            output += `设置的 Cookie:\n`;
+            cookies.split(';').forEach(cookie => {
+                const [name, value] = cookie.trim().split('=');
+                if (name.includes('normal')) {
+                    output += `  ${name} = ${value}\n`;
+                }
+            });
+
+            output += `\n📋 正常模式特点:\n`;
+            output += `- Cookie 按设定的过期时间保存\n`;
+            output += `- 持久 Cookie 在浏览器重启后仍然存在\n`;
+            output += `- 与隐身模式的 Cookie 完全隔离\n`;
+            output += `- 支持所有 Cookie 属性设置`;
+
+            displayResult('modeResult', output);
+        }       
+ // 隐身模式测试
+        function testIncognitoMode() {
+            let output = `🕵️ 隐身模式 Cookie 行为测试:\n\n`;
+
+            // 检测是否可能在隐身模式
+            let isLikelyIncognito = false;
+            try {
+                localStorage.setItem('test', 'test');
+                localStorage.removeItem('test');
+            } catch (e) {
+                isLikelyIncognito = true;
+            }
+
+            output += `隐身模式检测: ${isLikelyIncognito ? '✅ 可能是隐身模式' : '❌ 可能是正常模式'}\n\n`;
+
+            // 设置测试 Cookie
+            const timestamp = Date.now();
+            document.cookie = `incognito_test=incognito_${timestamp}; path=/`;
+
+            // 读取 Cookie
+            const cookies = document.cookie;
+            const hasIncognitoCookie = cookies.includes('incognito_test');
+
+            output += `Cookie 设置测试: ${hasIncognitoCookie ? '✅ 成功' : '❌ 失败'}\n`;
+
+            if (hasIncognitoCookie) {
+                output += `Cookie 值: incognito_${timestamp}\n`;
+            }
+
+            output += `\n📋 隐身模式 Cookie 特点:\n`;
+            output += `- 关闭隐身窗口后立即删除所有 Cookie\n`;
+            output += `- 与正常模式的 Cookie 完全隔离\n`;
+            output += `- 第三方 Cookie 可能被更严格地阻止\n`;
+            output += `- 某些 Cookie 属性可能受到额外限制\n\n`;
+
+            output += `💡 隐身模式下的开发建议:\n`;
+            output += `- 使用 sessionStorage 作为临时存储\n`;
+            output += `- 减少对持久化 Cookie 的依赖\n`;
+            output += `- 提供无状态的功能选项\n`;
+            output += `- 考虑服务端会话管理`;
+
+            displayResult('modeResult', output);
+        }
+
+        // 存储方式对比
+        function compareStorageMethods() {
+            let output = `📊 不同存储方式对比测试:\n\n`;
+
+            const testData = `test_${Date.now()}`;
+
+            // Cookie 测试
+            try {
+                document.cookie = `storage_test_cookie=${testData}; path=/`;
+                const cookieWorks = document.cookie.includes('storage_test_cookie');
+                output += `Cookie: ${cookieWorks ? '✅ 可用' : '❌ 不可用'}\n`;
+            } catch (e) {
+                output += `Cookie: ❌ 异常 - ${e.message}\n`;
+            }
+
+            // localStorage 测试
+            try {
+                localStorage.setItem('storage_test_local', testData);
+                const localValue = localStorage.getItem('storage_test_local');
+                output += `localStorage: ${localValue === testData ? '✅ 可用' : '❌ 不可用'}\n`;
+                localStorage.removeItem('storage_test_local');
+            } catch (e) {
+                output += `localStorage: ❌ 不可用 - ${e.message}\n`;
+            }
+
+            // sessionStorage 测试
+            try {
+                sessionStorage.setItem('storage_test_session', testData);
+                const sessionValue = sessionStorage.getItem('storage_test_session');
+                output += `sessionStorage: ${sessionValue === testData ? '✅ 可用' : '❌ 不可用'}\n`;
+                sessionStorage.removeItem('storage_test_session');
+            } catch (e) {
+                output += `sessionStorage: ❌ 不可用 - ${e.message}\n`;
+            }
+
+            // indexedDB 测试
+            if ('indexedDB' in window) {
+                output += `indexedDB: ✅ API 可用 (需要异步测试)\n`;
+            } else {
+                output += `indexedDB: ❌ API 不可用\n`;
+            }
+
+            output += `\n📋 存储方式特点对比:\n\n`;
+            output += `Cookie:\n`;
+            output += `  - 自动发送到服务器\n`;
+            output += `  - 大小限制: ~4KB\n`;
+            output += `  - 支持过期时间\n`;
+            output += `  - 受同源策略和 SameSite 影响\n\n`;
+
+            output += `localStorage:\n`;
+            output += `  - 仅客户端存储\n`;
+            output += `  - 大小限制: ~5-10MB\n`;
+            output += `  - 持久化存储\n`;
+            output += `  - 隐身模式可能不可用\n\n`;
+
+            output += `sessionStorage:\n`;
+            output += `  - 仅客户端存储\n`;
+            output += `  - 大小限制: ~5-10MB\n`;
+            output += `  - 会话级存储\n`;
+            output += `  - 隐身模式通常可用\n\n`;
+
+            output += `indexedDB:\n`;
+            output += `  - 客户端数据库\n`;
+            output += `  - 大小限制: 通常很大\n`;
+            output += `  - 异步操作\n`;
+            output += `  - 隐身模式可能受限`;
+
+            displayResult('modeResult', output);
+        }   
+     // 第三方 Cookie 测试
+        function testThirdPartyCookies() {
+            let output = `🔒 第三方 Cookie 策略测试:\n\n`;
+
+            // 模拟第三方 Cookie 设置
+            const timestamp = Date.now();
+            
+            // 尝试设置不同 SameSite 值的 Cookie
+            const cookieTests = [
+                { name: 'third_party_lax', sameSite: 'Lax' },
+                { name: 'third_party_strict', sameSite: 'Strict' },
+                { name: 'third_party_none', sameSite: 'None' }
+            ];
+
+            cookieTests.forEach(test => {
+                try {
+                    let cookieString = `${test.name}=value_${timestamp}; path=/; SameSite=${test.sameSite}`;
+                    if (test.sameSite === 'None') {
+                        cookieString += '; Secure'; // SameSite=None 需要 Secure
+                    }
+                    
+                    document.cookie = cookieString;
+                    
+                    const cookies = document.cookie;
+                    const isSet = cookies.includes(test.name);
+                    
+                    output += `SameSite=${test.sameSite}: ${isSet ? '✅ 设置成功' : '❌ 设置失败'}\n`;
+                    
+                    if (test.sameSite === 'None' && !isSet && location.protocol === 'http:') {
+                        output += `  ⚠️ SameSite=None 需要 HTTPS 环境\n`;
+                    }
+                    
+                } catch (error) {
+                    output += `SameSite=${test.sameSite}: ❌ 异常 - ${error.message}\n`;
+                }
+            });
+
+            output += `\n🌐 当前环境:\n`;
+            output += `协议: ${location.protocol}\n`;
+            output += `域名: ${location.hostname}\n`;
+            output += `端口: ${location.port || '默认'}\n\n`;
+
+            output += `📋 第三方 Cookie 限制说明:\n`;
+            output += `- 现代浏览器默认阻止第三方 Cookie\n`;
+            output += `- SameSite=None 需要 Secure 属性\n`;
+            output += `- Secure 属性需要 HTTPS 环境\n`;
+            output += `- iframe 中的 Cookie 受 SameSite 影响`;
+
+            displayResult('thirdPartyResult', output);
+        }
+
+        // 浏览器策略对比
+        function demonstrateBrowserPolicies() {
+            const userAgent = navigator.userAgent;
+            let browserName = 'Unknown';
+            
+            if (userAgent.includes('Chrome')) browserName = 'Chrome';
+            else if (userAgent.includes('Firefox')) browserName = 'Firefox';
+            else if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) browserName = 'Safari';
+            else if (userAgent.includes('Edge')) browserName = 'Edge';
+
+            let output = `🔍 浏览器 Cookie 策略对比:\n\n`;
+            output += `当前浏览器: ${browserName}\n\n`;
+
+            output += `Chrome (Chromium 系列):\n`;
+            output += `- 2024年开始默认阻止第三方 Cookie\n`;
+            output += `- SameSite 默认值为 Lax\n`;
+            output += `- 支持 Cookie 有效期限制 (400天)\n`;
+            output += `- 提供隐私沙盒替代方案\n\n`;
+
+            output += `Firefox:\n`;
+            output += `- 增强跟踪保护 (ETP) 默认开启\n`;
+            output += `- 阻止已知跟踪器的第三方 Cookie\n`;
+            output += `- 支持完全阻止第三方 Cookie 选项\n`;
+            output += `- 提供更细粒度的隐私控制\n\n`;
+
+            output += `Safari:\n`;
+            output += `- 智能防跟踪 (ITP) 最为严格\n`;
+            output += `- 24小时后删除第三方 Cookie\n`;
+            output += `- 7天后删除有脚本交互的第三方 Cookie\n`;
+            output += `- 完全阻止跨站跟踪\n\n`;
+
+            output += `Edge:\n`;
+            output += `- 跟随 Chromium 的策略\n`;
+            output += `- 提供跟踪预防功能\n`;
+            output += `- 支持三种隐私级别设置\n\n`;
+
+            output += `📊 影响程度排序 (从严格到宽松):\n`;
+            output += `1. Safari (最严格)\n`;
+            output += `2. Firefox (中等严格)\n`;
+            output += `3. Chrome/Edge (逐渐严格)\n\n`;
+
+            output += `🔧 开发者应对策略:\n`;
+            output += `- 优先使用第一方 Cookie\n`;
+            output += `- 实现服务端会话管理\n`;
+            output += `- 使用现代认证方案 (JWT, OAuth)\n`;
+            output += `- 考虑 Privacy Sandbox API`;
+
+            displayResult('thirdPartyResult', output);
+        }
+
+        // 解决方案展示
+        function showWorkarounds() {
+            let output = `🔧 第三方 Cookie 限制的解决方案:\n\n`;
+
+            output += `1. 服务端会话管理:\n`;
+            output += `   - 使用 JWT Token 替代 Cookie\n`;
+            output += `   - 在 Authorization Header 中传递认证信息\n`;
+            output += `   - 服务端维护会话状态\n\n`;
+
+            output += `2. 第一方 Cookie 策略:\n`;
+            output += `   - 将认证服务部署在主域名下\n`;
+            output += `   - 使用子域名共享 Cookie\n`;
+            output += `   - 避免跨域 Cookie 依赖\n\n`;
+
+            output += `3. PostMessage 通信:\n`;
+            output += `   - iframe 与父页面通过 postMessage 通信\n`;
+            output += `   - 传递必要的认证信息\n`;
+            output += `   - 避免直接的 Cookie 访问\n\n`;
+
+            output += `4. 现代存储方案:\n`;
+            output += `   - 使用 localStorage/sessionStorage\n`;
+            output += `   - 结合 API 进行状态同步\n`;
+            output += `   - 实现客户端状态管理\n\n`;
+
+            output += `5. 隐私友好的替代方案:\n`;
+            output += `   - Google Privacy Sandbox\n`;
+            output += `   - Topics API (替代第三方 Cookie 跟踪)\n`;
+            output += `   - Trust Tokens (防欺诈)\n`;
+            output += `   - Attribution Reporting API\n\n`;
+
+            output += `💡 实施建议:\n`;
+            output += `- 逐步迁移，保持向后兼容\n`;
+            output += `- 监控不同浏览器的行为差异\n`;
+            output += `- 提供降级方案\n`;
+            output += `- 关注浏览器政策更新`;
+
+            displayResult('thirdPartyResult', output);
+        }  
+      // Cookie 限制测试
+        function testCookieLimits() {
+            let output = `📏 Cookie 限制测试:\n\n`;
+
+            // 测试单个 Cookie 大小限制
+            const testSizes = [1024, 2048, 4096, 8192]; // 字节
+            
+            testSizes.forEach(size => {
+                const testValue = 'x'.repeat(size - 20); // 减去名称和其他字符的长度
+                const cookieName = `size_test_${size}`;
+                
+                try {
+                    document.cookie = `${cookieName}=${testValue}; path=/`;
+                    const cookies = document.cookie;
+                    const isSet = cookies.includes(cookieName);
+                    
+                    output += `${size} 字节: ${isSet ? '✅ 成功' : '❌ 失败'}\n`;
+                    
+                    // 清理测试 Cookie
+                    if (isSet) {
+                        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+                    }
+                } catch (error) {
+                    output += `${size} 字节: ❌ 异常 - ${error.message}\n`;
+                }
+            });
+
+            // 测试 Cookie 数量限制
+            output += `\n🔢 Cookie 数量测试:\n`;
+            const maxCookies = 50; // 测试最多50个
+            let successCount = 0;
+
+            for (let i = 0; i < maxCookies; i++) {
+                try {
+                    document.cookie = `count_test_${i}=value${i}; path=/`;
+                    const cookies = document.cookie;
+                    if (cookies.includes(`count_test_${i}`)) {
+                        successCount++;
+                    } else {
+                        break;
+                    }
+                } catch (error) {
+                    break;
+                }
+            }
+
+            output += `成功设置 Cookie 数量: ${successCount}\n`;
+
+            // 清理测试 Cookie
+            for (let i = 0; i < successCount; i++) {
+                document.cookie = `count_test_${i}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+            }
+
+            output += `\n📋 Cookie 限制说明:\n`;
+            output += `- 单个 Cookie 大小: 通常 4KB 限制\n`;
+            output += `- 每个域名 Cookie 数量: 通常 50-300 个\n`;
+            output += `- 总 Cookie 大小: 各浏览器不同\n`;
+            output += `- 超出限制时旧 Cookie 可能被删除`;
+
+            displayResult('limitsResult', output);
+        }
+
+        // 存储配额测试
+        function testStorageQuota() {
+            let output = `💾 存储配额测试:\n\n`;
+
+            // localStorage 配额测试
+            if (typeof Storage !== 'undefined') {
+                try {
+                    const testKey = 'quota_test';
+                    let size = 0;
+                    const increment = 1024 * 100; // 100KB 增量
+                    
+                    while (size < 1024 * 1024 * 10) { // 最多测试 10MB
+                        try {
+                            const testData = 'x'.repeat(increment);
+                            localStorage.setItem(testKey, testData);
+                            size += increment;
+                        } catch (e) {
+                            localStorage.removeItem(testKey);
+                            break;
+                        }
+                    }
+                    
+                    output += `localStorage 可用空间: ~${Math.round(size / 1024)} KB\n`;
+                    localStorage.removeItem(testKey);
+                } catch (e) {
+                    output += `localStorage: ❌ 不可用 - ${e.message}\n`;
+                }
+            } else {
+                output += `localStorage: ❌ 不支持\n`;
+            }
+
+            // 检查存储配额 API
+            if ('storage' in navigator && 'estimate' in navigator.storage) {
+                navigator.storage.estimate().then(estimate => {
+                    let quotaOutput = output;
+                    quotaOutput += `\n📊 存储配额信息 (Storage API):\n`;
+                    quotaOutput += `总配额: ${Math.round(estimate.quota / 1024 / 1024)} MB\n`;
+                    quotaOutput += `已使用: ${Math.round(estimate.usage / 1024 / 1024)} MB\n`;
+                    quotaOutput += `可用空间: ${Math.round((estimate.quota - estimate.usage) / 1024 / 1024)} MB\n`;
+                    
+                    if (estimate.usageDetails) {
+                        quotaOutput += `\n详细使用情况:\n`;
+                        Object.entries(estimate.usageDetails).forEach(([key, value]) => {
+                            quotaOutput += `  ${key}: ${Math.round(value / 1024)} KB\n`;
+                        });
+                    }
+                    
+                    displayResult('limitsResult', quotaOutput);
+                });
+            } else {
+                output += `\nStorage API: ❌ 不支持配额查询\n`;
+                displayResult('limitsResult', output);
+            }
+
+            output += `\n📋 不同存储的配额限制:\n`;
+            output += `Cookie: ~4KB 每个，总数有限\n`;
+            output += `localStorage: 通常 5-10MB\n`;
+            output += `sessionStorage: 通常 5-10MB\n`;
+            output += `indexedDB: 通常 50MB+ (可申请更多)\n`;
+            output += `Cache API: 与 indexedDB 共享配额`;
+        }
+
+        // 性能测试
+        function performanceTest() {
+            let output = `⚡ 存储性能对比测试:\n\n`;
+
+            const testData = 'test_data_' + 'x'.repeat(100);
+            const iterations = 1000;
+
+            // Cookie 性能测试
+            const cookieStart = performance.now();
+            for (let i = 0; i < iterations; i++) {
+                document.cookie = `perf_test_${i}=${testData}; path=/`;
+            }
+            const cookieSetTime = performance.now() - cookieStart;
+
+            const cookieReadStart = performance.now();
+            for (let i = 0; i < iterations; i++) {
+                const cookies = document.cookie;
+            }
+            const cookieReadTime = performance.now() - cookieReadStart;
+
+            // 清理 Cookie
+            for (let i = 0; i < iterations; i++) {
+                document.cookie = `perf_test_${i}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+            }
+
+            output += `Cookie 性能:\n`;
+            output += `  设置 ${iterations} 次: ${cookieSetTime.toFixed(2)} ms\n`;
+            output += `  读取 ${iterations} 次: ${cookieReadTime.toFixed(2)} ms\n\n`;
+
+            // localStorage 性能测试
+            if (typeof Storage !== 'undefined') {
+                const localStart = performance.now();
+                for (let i = 0; i < iterations; i++) {
+                    localStorage.setItem(`perf_test_${i}`, testData);
+                }
+                const localSetTime = performance.now() - localStart;
+
+                const localReadStart = performance.now();
+                for (let i = 0; i < iterations; i++) {
+                    localStorage.getItem(`perf_test_${i}`);
+                }
+                const localReadTime = performance.now() - localReadStart;
+
+                // 清理 localStorage
+                for (let i = 0; i < iterations; i++) {
+                    localStorage.removeItem(`perf_test_${i}`);
+                }
+
+                output += `localStorage 性能:\n`;
+                output += `  设置 ${iterations} 次: ${localSetTime.toFixed(2)} ms\n`;
+                output += `  读取 ${iterations} 次: ${localReadTime.toFixed(2)} ms\n\n`;
+            }
+
+            // sessionStorage 性能测试
+            if (typeof sessionStorage !== 'undefined') {
+                const sessionStart = performance.now();
+                for (let i = 0; i < iterations; i++) {
+                    sessionStorage.setItem(`perf_test_${i}`, testData);
+                }
+                const sessionSetTime = performance.now() - sessionStart;
+
+                const sessionReadStart = performance.now();
+                for (let i = 0; i < iterations; i++) {
+                    sessionStorage.getItem(`perf_test_${i}`);
+                }
+                const sessionReadTime = performance.now() - sessionReadStart;
+
+                // 清理 sessionStorage
+                for (let i = 0; i < iterations; i++) {
+                    sessionStorage.removeItem(`perf_test_${i}`);
+                }
+
+                output += `sessionStorage 性能:\n`;
+                output += `  设置 ${iterations} 次: ${sessionSetTime.toFixed(2)} ms\n`;
+                output += `  读取 ${iterations} 次: ${sessionReadTime.toFixed(2)} ms\n\n`;
+            }
+
+            output += `📊 性能分析:\n`;
+            output += `- localStorage/sessionStorage 通常比 Cookie 更快\n`;
+            output += `- Cookie 每次请求都会发送，影响网络性能\n`;
+            output += `- 大量 Cookie 会增加 HTTP 头部大小\n`;
+            output += `- 选择合适的存储方式很重要`;
+
+            displayResult('limitsResult', output);
+        }
+
+        // 工具函数
+        function displayResult(elementId, data) {
+            const element = document.getElementById(elementId);
+            element.textContent = typeof data === 'object' ? JSON.stringify(data, null, 2) : data;
+        }
+
+        // 页面加载时自动检测
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🌐 浏览器模式演示页面已加载');
+            
+            // 自动执行基本检测
+            setTimeout(detectBrowserInfo, 500);
+        });
+    </script>
+</body>
+</html>

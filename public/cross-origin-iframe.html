@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>跨域 iframe 模拟</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: linear-gradient(
+          45deg,
+          #ff9a9e 0%,
+          #fecfef 50%,
+          #fecfef 100%
+        );
+        min-height: 100vh;
+        color: #333;
+      }
+
+      .container {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 10px;
+        padding: 20px;
+        backdrop-filter: blur(10px);
+        border: 2px solid #ff6b6b;
+      }
+
+      h2 {
+        margin-top: 0;
+        text-align: center;
+        color: #d63031;
+      }
+
+      button {
+        background: #ff6b6b;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 5px;
+        transition: all 0.3s;
+      }
+
+      button:hover {
+        background: #e55656;
+      }
+
+      .result {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 15px;
+        margin-top: 15px;
+        white-space: pre-wrap;
+        font-family: "Courier New", monospace;
+        font-size: 12px;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+
+      .status {
+        text-align: center;
+        padding: 10px;
+        background: rgba(255, 107, 107, 0.1);
+        border-radius: 5px;
+        margin-bottom: 15px;
+        border: 1px solid #ff6b6b;
+      }
+
+      .warning {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        color: #856404;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>🌐 跨域 iframe 模拟页面</h2>
+
+      <div class="warning">
+        <strong>⚠️ 模拟说明:</strong> 这是一个模拟跨域的
+        iframe，实际跨域需要不同的域名。 这里演示跨域环境下的限制和通信方式。
+      </div>
+
+      <div class="status" id="status">跨域 iframe 已加载，功能受限...</div>
+
+      <div>
+        <button onclick="setCrossOriginCookie()">设置跨域 Cookie</button>
+        <button onclick="getCrossOriginCookies()">读取当前 Cookies</button>
+        <button onclick="tryAccessParent()">尝试访问父页面 (会失败)</button>
+        <button onclick="sendCrossOriginMessage()">发送跨域消息</button>
+      </div>
+
+      <div id="crossOriginResult" class="result"></div>
+    </div>
+
+    <script>
+      // 跨域 iframe 功能演示
+
+      function setCrossOriginCookie() {
+        const cookieName = "cross_origin_cookie";
+        const cookieValue = `cross_${Date.now()}`;
+
+        // 在跨域环境下，Cookie 的设置会受到 SameSite 属性影响
+        document.cookie = `${cookieName}=${cookieValue}; path=/; SameSite=None; Secure`;
+
+        let output = `🌐 跨域 Cookie 设置尝试:\n`;
+        output += `${cookieName} = ${cookieValue}\n\n`;
+        output += `⚠️ 注意事项:\n`;
+        output += `- SameSite=None 需要 Secure 属性\n`;
+        output += `- Secure 需要 HTTPS 环境\n`;
+        output += `- HTTP 环境下可能设置失败`;
+
+        displayResult(output);
+        updateStatus("Cookie 设置尝试完成");
+      }
+
+      function getCrossOriginCookies() {
+        const cookies = document.cookie;
+        let output = "🍪 跨域 iframe 当前 Cookies:\n\n";
+
+        if (!cookies) {
+          output += "❌ 没有找到 Cookies\n\n";
+          output += "可能原因:\n";
+          output += "- SameSite 策略阻止\n";
+          output += "- 第三方 Cookie 被浏览器阻止\n";
+          output += "- Secure 属性要求 HTTPS";
+        } else {
+          const cookieArray = cookies.split(";");
+          cookieArray.forEach((cookie, index) => {
+            const [name, value] = cookie.trim().split("=");
+            output += `${index + 1}. ${name} = ${value}\n`;
+          });
+        }
+
+        displayResult(output);
+      }
+
+      function tryAccessParent() {
+        let output = "🚫 尝试访问父页面 (跨域限制演示):\n\n";
+
+        try {
+          // 这会触发跨域安全错误
+          const parentDoc = parent.document;
+          output += "❌ 这行代码不应该执行到";
+        } catch (error) {
+          output += `✅ 预期的跨域限制:\n${error.message}\n\n`;
+        }
+
+        try {
+          // 尝试访问父页面的 location
+          const parentLocation = parent.location.href;
+          output += "❌ 这行代码也不应该执行到";
+        } catch (error) {
+          output += `✅ Location 访问也被阻止:\n${error.message}\n\n`;
+        }
+
+        output += "📋 跨域安全策略:\n";
+        output += "- 无法访问父页面的 DOM\n";
+        output += "- 无法读取父页面的 Cookie\n";
+        output += "- 无法获取父页面的 location 详情\n";
+        output += "- 只能通过 postMessage 通信";
+
+        displayResult(output);
+        updateStatus("跨域限制演示完成");
+      }
+
+      function sendCrossOriginMessage() {
+        const message = {
+          type: "IFRAME_RESPONSE",
+          source: "cross-origin-iframe",
+          timestamp: Date.now(),
+          data: {
+            iframeCookies: document.cookie,
+            canAccessParent: false,
+            origin: window.location.origin,
+            message: "来自跨域 iframe 的消息",
+            limitations: [
+              "无法直接访问父页面 DOM",
+              "无法读取父页面 Cookie",
+              "受 SameSite 策略影响",
+              "可能被第三方 Cookie 策略阻止",
+            ],
+          },
+        };
+
+        // postMessage 是跨域通信的安全方式
+        parent.postMessage(message, "*");
+
+        let output = `📤 跨域消息已发送:\n\n`;
+        output += JSON.stringify(message, null, 2);
+        output += `\n\n💡 PostMessage 特点:\n`;
+        output += `- 不受同源策略限制\n`;
+        output += `- 安全的跨域通信方式\n`;
+        output += `- 需要指定目标源 (这里用 '*' 演示)`;
+
+        displayResult(output);
+        updateStatus("跨域消息已发送");
+      }
+
+      // 监听来自父页面的消息
+      window.addEventListener("message", function (event) {
+        console.log("跨域 iframe 收到消息:", event.data);
+
+        let output = `📥 收到跨域消息:\n\n`;
+        output += `来源: ${event.origin}\n`;
+        output += `类型: ${event.data.type}\n`;
+        output += `时间: ${new Date(event.data.timestamp).toLocaleString()}\n`;
+        output += `数据: ${JSON.stringify(
+          event.data.data || event.data,
+          null,
+          2
+        )}`;
+
+        displayResult(output);
+        updateStatus("收到跨域消息");
+
+        // 响应特定类型的消息
+        if (event.data.type === "COOKIE_REQUEST") {
+          const response = {
+            type: "IFRAME_RESPONSE",
+            source: "cross-origin-iframe",
+            timestamp: Date.now(),
+            data: {
+              cookies: document.cookie,
+              origin: window.location.origin,
+              canAccessParent: false,
+              note: "跨域 iframe 的 Cookie 可能受到浏览器策略限制",
+            },
+          };
+
+          parent.postMessage(response, "*");
+        }
+      });
+
+      // 演示第三方 Cookie 策略
+      function demonstrateThirdPartyCookiePolicy() {
+        let output = "🔒 第三方 Cookie 策略演示:\n\n";
+
+        // 检查浏览器类型和版本
+        const userAgent = navigator.userAgent;
+        output += `浏览器: ${
+          userAgent.includes("Chrome")
+            ? "Chrome"
+            : userAgent.includes("Firefox")
+            ? "Firefox"
+            : userAgent.includes("Safari")
+            ? "Safari"
+            : "其他"
+        }\n\n`;
+
+        output += "📋 不同浏览器的第三方 Cookie 策略:\n\n";
+
+        output += "Chrome (2024+):\n";
+        output += "- 默认阻止第三方 Cookie\n";
+        output += "- SameSite=None + Secure 可能仍被阻止\n";
+        output += "- 需要用户明确允许\n\n";
+
+        output += "Firefox:\n";
+        output += "- 增强跟踪保护默认开启\n";
+        output += "- 阻止已知跟踪器的 Cookie\n";
+        output += "- 提供更细粒度的控制\n\n";
+
+        output += "Safari:\n";
+        output += "- 智能防跟踪 (ITP) 默认开启\n";
+        output += "- 严格限制第三方 Cookie\n";
+        output += "- 24小时后删除第三方 Cookie\n\n";
+
+        output += "🔧 应对策略:\n";
+        output += "- 使用第一方 Cookie\n";
+        output += "- 实现 postMessage 通信\n";
+        output += "- 考虑服务端会话管理\n";
+        output += "- 使用现代认证方案 (JWT, OAuth)";
+
+        displayResult(output);
+      }
+
+      // 工具函数
+      function displayResult(data) {
+        const element = document.getElementById("crossOriginResult");
+        element.textContent =
+          typeof data === "object" ? JSON.stringify(data, null, 2) : data;
+      }
+
+      function updateStatus(message) {
+        const statusElement = document.getElementById("status");
+        statusElement.textContent = `状态: ${message} (${new Date().toLocaleTimeString()})`;
+      }
+
+      // 页面加载完成后的初始化
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("🌐 跨域 iframe 模拟页面已加载");
+
+        updateStatus("跨域 iframe 已就绪");
+
+        // 延迟演示第三方 Cookie 策略
+        setTimeout(demonstrateThirdPartyCookiePolicy, 1000);
+
+        // 尝试设置一个跨域 Cookie 用于演示
+        document.cookie =
+          "cross_demo=loaded_" + Date.now() + "; path=/; SameSite=Lax";
+      });
+    </script>
+  </body>
+</html>

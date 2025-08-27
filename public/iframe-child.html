@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>iframe 子页面</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+        min-height: 100vh;
+        color: white;
+      }
+
+      .container {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 20px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      h2 {
+        margin-top: 0;
+        text-align: center;
+      }
+
+      button {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 10px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 5px;
+        transition: all 0.3s;
+      }
+
+      button:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      .result {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 5px;
+        padding: 15px;
+        margin-top: 15px;
+        white-space: pre-wrap;
+        font-family: "Courier New", monospace;
+        font-size: 12px;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+
+      .status {
+        text-align: center;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 5px;
+        margin-bottom: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>🔗 iframe 子页面 (同域)</h2>
+
+      <div class="status" id="status">iframe 已加载，等待交互...</div>
+
+      <div>
+        <button onclick="setIframeCookie()">设置 iframe Cookie</button>
+        <button onclick="getIframeCookies()">读取 iframe Cookies</button>
+        <button onclick="accessParentCookies()">访问父页面 Cookies</button>
+        <button onclick="sendMessageToParent()">向父页面发送消息</button>
+      </div>
+
+      <div id="iframeResult" class="result"></div>
+    </div>
+
+    <script>
+      // iframe 子页面功能
+
+      function setIframeCookie() {
+        const cookieName = "iframe_cookie";
+        const cookieValue = `iframe_${Date.now()}`;
+
+        document.cookie = `${cookieName}=${cookieValue}; path=/; SameSite=Lax`;
+
+        displayResult(
+          `✅ iframe Cookie 已设置:\n${cookieName} = ${cookieValue}`
+        );
+        updateStatus("Cookie 已设置");
+      }
+
+      function getIframeCookies() {
+        const cookies = document.cookie;
+        let output = "🍪 iframe 当前 Cookies:\n\n";
+
+        if (!cookies) {
+          output += "❌ 没有找到 Cookies";
+        } else {
+          const cookieArray = cookies.split(";");
+          cookieArray.forEach((cookie, index) => {
+            const [name, value] = cookie.trim().split("=");
+            output += `${index + 1}. ${name} = ${value}\n`;
+          });
+        }
+
+        displayResult(output);
+      }
+
+      function accessParentCookies() {
+        try {
+          // 同域 iframe 可以访问父页面的 document
+          const parentCookies = parent.document.cookie;
+
+          let output = "🔗 访问父页面 Cookies (同域):\n\n";
+
+          if (!parentCookies) {
+            output += "❌ 父页面没有 Cookies";
+          } else {
+            const cookieArray = parentCookies.split(";");
+            cookieArray.forEach((cookie, index) => {
+              const [name, value] = cookie.trim().split("=");
+              output += `${index + 1}. ${name} = ${value}\n`;
+            });
+          }
+
+          output += "\n✅ 同域 iframe 可以直接访问父页面 Cookies";
+          displayResult(output);
+          updateStatus("已访问父页面 Cookies");
+        } catch (error) {
+          displayResult(`❌ 访问父页面 Cookies 失败:\n${error.message}`);
+          updateStatus("访问失败");
+        }
+      }
+
+      function sendMessageToParent() {
+        const message = {
+          type: "IFRAME_RESPONSE",
+          source: "same-origin-iframe",
+          timestamp: Date.now(),
+          data: {
+            iframeCookies: document.cookie,
+            canAccessParent: true,
+            message: "来自同域 iframe 的消息",
+          },
+        };
+
+        parent.postMessage(message, "*");
+
+        displayResult(
+          `📤 已向父页面发送消息:\n${JSON.stringify(message, null, 2)}`
+        );
+        updateStatus("消息已发送");
+      }
+
+      // 监听来自父页面的消息
+      window.addEventListener("message", function (event) {
+        console.log("iframe 收到消息:", event.data);
+
+        let output = `📥 收到父页面消息:\n\n`;
+        output += `类型: ${event.data.type}\n`;
+        output += `时间: ${new Date(event.data.timestamp).toLocaleString()}\n`;
+        output += `数据: ${JSON.stringify(
+          event.data.data || event.data,
+          null,
+          2
+        )}`;
+
+        displayResult(output);
+        updateStatus("收到父页面消息");
+
+        // 根据消息类型响应
+        if (event.data.type === "COOKIE_REQUEST") {
+          // 响应 Cookie 请求
+          const response = {
+            type: "IFRAME_RESPONSE",
+            source: "same-origin-iframe",
+            timestamp: Date.now(),
+            data: {
+              cookies: document.cookie,
+              origin: window.location.origin,
+              canAccessParent: true,
+            },
+          };
+
+          parent.postMessage(response, "*");
+        }
+      });
+
+      // 工具函数
+      function displayResult(data) {
+        const element = document.getElementById("iframeResult");
+        element.textContent =
+          typeof data === "object" ? JSON.stringify(data, null, 2) : data;
+      }
+
+      function updateStatus(message) {
+        const statusElement = document.getElementById("status");
+        statusElement.textContent = `状态: ${message} (${new Date().toLocaleTimeString()})`;
+      }
+
+      // 页面加载完成后的初始化
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("🔗 iframe 子页面已加载");
+
+        // 设置一个 iframe 专用 Cookie
+        document.cookie =
+          "iframe_demo=loaded_" + Date.now() + "; path=/; SameSite=Lax";
+
+        updateStatus("iframe 已就绪");
+
+        // 自动显示当前 Cookies
+        setTimeout(getIframeCookies, 500);
+      });
+    </script>
+  </body>
+</html>

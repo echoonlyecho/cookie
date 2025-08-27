@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cookie 完整演示系统</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+      }
+
+      .demo-section {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .demo-section h2 {
+        color: #4a5568;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 10px;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: #2d3748;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #e2e8f0;
+        border-radius: 5px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      button {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        transition: background 0.3s;
+      }
+
+      button:hover {
+        background: #5a67d8;
+      }
+
+      .danger {
+        background: #e53e3e;
+      }
+
+      .danger:hover {
+        background: #c53030;
+      }
+
+      .success {
+        background: #38a169;
+      }
+
+      .success:hover {
+        background: #2f855a;
+      }
+
+      .result {
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 5px;
+        padding: 15px;
+        margin-top: 15px;
+        white-space: pre-wrap;
+        font-family: "Courier New", monospace;
+        font-size: 13px;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      .cookie-item {
+        background: #edf2f7;
+        padding: 10px;
+        margin: 5px 0;
+        border-radius: 5px;
+        border-left: 4px solid #667eea;
+      }
+
+      .nav-links {
+        text-align: center;
+        margin: 20px 0;
+      }
+
+      .nav-links a {
+        color: white;
+        text-decoration: none;
+        margin: 0 15px;
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 25px;
+        transition: background 0.3s;
+      }
+
+      .nav-links a:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      .checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 10px;
+      }
+
+      .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .checkbox-item input[type="checkbox"] {
+        width: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🍪 Cookie 完整演示系统</h1>
+        <p>理解 Cookie 的工作原理、安全配置和跨域行为</p>
+      </div>
+
+      <div class="nav-links">
+        <a href="#basic">基础操作</a>
+        <a href="#security">安全演示</a>
+        <a href="#session">会话管理</a>
+        <a href="iframe-parent.html">iframe 演示</a>
+        <a href="browser-modes.html">浏览器模式</a>
+      </div>
+
+      <!-- 基础 Cookie 操作 -->
+      <div class="demo-section" id="basic">
+        <h2>1. 基础 Cookie 操作</h2>
+
+        <div class="form-group">
+          <label>Cookie 名称:</label>
+          <input
+            type="text"
+            id="cookieName"
+            placeholder="例如: username"
+            value="demo_cookie"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Cookie 值:</label>
+          <input
+            type="text"
+            id="cookieValue"
+            placeholder="例如: john_doe"
+            value="test_value"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>过期时间 (分钟):</label>
+          <input
+            type="number"
+            id="cookieExpiry"
+            placeholder="例如: 60"
+            value="60"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>路径:</label>
+          <input type="text" id="cookiePath" placeholder="例如: /" value="/" />
+        </div>
+
+        <div class="checkbox-group">
+          <div class="checkbox-item">
+            <input type="checkbox" id="httpOnly" />
+            <label for="httpOnly">HttpOnly (防止 XSS)</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="secure" />
+            <label for="secure">Secure (仅 HTTPS)</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>SameSite 属性:</label>
+          <select id="sameSite">
+            <option value="Lax">Lax (默认)</option>
+            <option value="Strict">Strict (严格)</option>
+            <option value="None">None (允许跨站)</option>
+          </select>
+        </div>
+
+        <button onclick="setCookie()">设置 Cookie</button>
+        <button onclick="getCookies()" class="success">读取所有 Cookies</button>
+        <button onclick="deleteCookie()" class="danger">删除 Cookie</button>
+        <button onclick="clearAllCookies()" class="danger">
+          清除所有 Cookies
+        </button>
+
+        <div id="cookieResult" class="result"></div>
+      </div>
+
+      <!-- 会话管理演示 -->
+      <div class="demo-section" id="session">
+        <h2>2. 会话管理演示</h2>
+
+        <div class="form-group">
+          <label>用户名:</label>
+          <input
+            type="text"
+            id="username"
+            placeholder="输入用户名"
+            value="demo_user"
+          />
+        </div>
+
+        <button onclick="login()" class="success">登录</button>
+        <button onclick="checkSession()">检查会话状态</button>
+        <button onclick="logout()" class="danger">登出</button>
+
+        <div id="sessionResult" class="result"></div>
+      </div>
+
+      <!-- 安全演示 -->
+      <div class="demo-section" id="security">
+        <h2>3. 安全属性演示</h2>
+
+        <button onclick="demonstrateSameSite('Strict')">SameSite=Strict</button>
+        <button onclick="demonstrateSameSite('Lax')">SameSite=Lax</button>
+        <button onclick="demonstrateSameSite('None')">SameSite=None</button>
+        <button onclick="demonstrateHttpOnly()">HttpOnly 演示</button>
+        <button onclick="demonstrateSecure()">Secure 演示</button>
+
+        <div id="securityResult" class="result"></div>
+      </div>
+
+      <!-- 当前 Cookies 显示 -->
+      <div class="demo-section">
+        <h2>4. 当前浏览器 Cookies</h2>
+        <button onclick="displayBrowserCookies()" class="success">
+          刷新显示
+        </button>
+        <div id="browserCookies" class="result"></div>
+      </div>
+    </div>
+
+    <script src="cookie-demo.js"></script>
+  </body>
+</html>

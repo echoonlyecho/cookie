@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>iframe Cookie 演示 - 父页面</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      h1 {
+        color: #4a5568;
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .demo-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-left: 4px solid #667eea;
+      }
+
+      .iframe-container {
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        margin: 20px 0;
+        overflow: hidden;
+      }
+
+      iframe {
+        width: 100%;
+        height: 400px;
+        border: none;
+      }
+
+      button {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 5px;
+        transition: background 0.3s;
+      }
+
+      button:hover {
+        background: #5a67d8;
+      }
+
+      .result {
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 5px;
+        padding: 15px;
+        margin-top: 15px;
+        white-space: pre-wrap;
+        font-family: "Courier New", monospace;
+        font-size: 13px;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      .nav-back {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .nav-back a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: bold;
+      }
+
+      .warning {
+        background: #fed7d7;
+        border: 1px solid #feb2b2;
+        color: #c53030;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 15px 0;
+      }
+
+      .info {
+        background: #bee3f8;
+        border: 1px solid #90cdf4;
+        color: #2b6cb0;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 15px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="nav-back">
+        <a href="index.html">← 返回主页</a>
+      </div>
+
+      <h1>🖼️ iframe Cookie 演示 - 父页面</h1>
+
+      <div class="info">
+        <strong>📋 演示说明:</strong><br />
+        这个页面演示了 iframe 环境下 Cookie 的行为，包括同域和跨域场景下的
+        Cookie 访问权限。
+      </div>
+
+      <!-- 父页面 Cookie 操作 -->
+      <div class="demo-section">
+        <h2>1. 父页面 Cookie 操作</h2>
+        <p>在父页面中设置和读取 Cookie</p>
+
+        <button onclick="setParentCookie()">设置父页面 Cookie</button>
+        <button onclick="getParentCookies()">读取父页面 Cookies</button>
+        <button onclick="clearParentCookies()">清除父页面 Cookies</button>
+
+        <div id="parentResult" class="result"></div>
+      </div>
+
+      <!-- 同域 iframe 演示 -->
+      <div class="demo-section">
+        <h2>2. 同域 iframe 演示</h2>
+        <p>同域 iframe 可以访问父页面的 Cookie</p>
+
+        <div class="iframe-container">
+          <iframe src="iframe-child.html" id="sameOriginIframe"></iframe>
+        </div>
+
+        <button onclick="sendMessageToIframe('same')">
+          向同域 iframe 发送消息
+        </button>
+        <button onclick="getIframeCookies('same')">获取 iframe Cookies</button>
+
+        <div id="sameOriginResult" class="result"></div>
+      </div>
+
+      <!-- 跨域 iframe 演示 -->
+      <div class="demo-section">
+        <h2>3. 跨域 iframe 演示 (模拟)</h2>
+
+        <div class="warning">
+          <strong>⚠️ 注意:</strong> 由于浏览器安全策略，真正的跨域 iframe
+          需要不同的域名。 这里我们通过不同的端口或路径来模拟跨域行为。
+        </div>
+
+        <div class="iframe-container">
+          <iframe
+            src="cross-origin-iframe.html"
+            id="crossOriginIframe"
+          ></iframe>
+        </div>
+
+        <button onclick="sendMessageToIframe('cross')">
+          向跨域 iframe 发送消息
+        </button>
+        <button onclick="demonstrateCrossOriginLimitations()">
+          演示跨域限制
+        </button>
+
+        <div id="crossOriginResult" class="result"></div>
+      </div>
+
+      <!-- SameSite 对 iframe 的影响 -->
+      <div class="demo-section">
+        <h2>4. SameSite 属性对 iframe 的影响</h2>
+        <p>演示不同 SameSite 值如何影响 iframe 中的 Cookie 发送</p>
+
+        <button onclick="demonstrateSameSiteIframe('Strict')">
+          SameSite=Strict
+        </button>
+        <button onclick="demonstrateSameSiteIframe('Lax')">SameSite=Lax</button>
+        <button onclick="demonstrateSameSiteIframe('None')">
+          SameSite=None
+        </button>
+
+        <div id="sameSiteResult" class="result"></div>
+      </div>
+
+      <!-- PostMessage 通信演示 -->
+      <div class="demo-section">
+        <h2>5. PostMessage 跨框架通信</h2>
+        <p>演示父页面与 iframe 之间的安全通信方式</p>
+
+        <button onclick="demonstratePostMessage()">演示 PostMessage</button>
+        <button onclick="requestIframeCookies()">
+          请求 iframe Cookie 数据
+        </button>
+
+        <div id="postMessageResult" class="result"></div>
+      </div>
+    </div>
+
+    <script>
+      // 父页面 Cookie 操作
+      function setParentCookie() {
+        const cookieName = "parent_cookie";
+        const cookieValue = `parent_${Date.now()}`;
+
+        document.cookie = `${cookieName}=${cookieValue}; path=/; SameSite=Lax`;
+
+        displayResult(
+          "parentResult",
+          `✅ 父页面 Cookie 已设置:\n${cookieName} = ${cookieValue}`
+        );
+      }
+
+      function getParentCookies() {
+        const cookies = document.cookie;
+        let output = "🍪 父页面当前 Cookies:\n\n";
+
+        if (!cookies) {
+          output += "❌ 没有找到 Cookies";
+        } else {
+          const cookieArray = cookies.split(";");
+          cookieArray.forEach((cookie, index) => {
+            const [name, value] = cookie.trim().split("=");
+            output += `${index + 1}. ${name} = ${value}\n`;
+          });
+        }
+
+        displayResult("parentResult", output);
+      }
+
+      function clearParentCookies() {
+        const cookies = document.cookie.split(";");
+
+        cookies.forEach((cookie) => {
+          const eqPos = cookie.indexOf("=");
+          const name =
+            eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
+          if (name) {
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+          }
+        });
+
+        displayResult("parentResult", "✅ 父页面所有 Cookies 已清除");
+      }
+
+      // iframe 消息通信
+      function sendMessageToIframe(type) {
+        const iframe =
+          type === "same"
+            ? document.getElementById("sameOriginIframe")
+            : document.getElementById("crossOriginIframe");
+
+        const message = {
+          type: "PARENT_MESSAGE",
+          data: {
+            timestamp: Date.now(),
+            parentCookies: document.cookie,
+            message: `来自父页面的消息 (${type} origin)`,
+          },
+        };
+
+        iframe.contentWindow.postMessage(message, "*");
+
+        const resultId =
+          type === "same" ? "sameOriginResult" : "crossOriginResult";
+        displayResult(
+          resultId,
+          `📤 已向 ${type} origin iframe 发送消息:\n${JSON.stringify(
+            message,
+            null,
+            2
+          )}`
+        );
+      }
+
+      function getIframeCookies(type) {
+        const iframe =
+          type === "same"
+            ? document.getElementById("sameOriginIframe")
+            : document.getElementById("crossOriginIframe");
+
+        try {
+          // 尝试直接访问 iframe 的 document (仅同域可行)
+          if (type === "same") {
+            const iframeCookies = iframe.contentDocument.cookie;
+            displayResult(
+              "sameOriginResult",
+              `✅ 同域 iframe Cookies (直接访问):\n${
+                iframeCookies || "无 Cookies"
+              }`
+            );
+          } else {
+            displayResult(
+              "crossOriginResult",
+              "❌ 跨域 iframe Cookies 无法直接访问\n需要使用 postMessage 通信"
+            );
+          }
+        } catch (error) {
+          const resultId =
+            type === "same" ? "sameOriginResult" : "crossOriginResult";
+          displayResult(resultId, `❌ 访问失败: ${error.message}`);
+        }
+      }
+
+      // 跨域限制演示
+      function demonstrateCrossOriginLimitations() {
+        let output = "🚫 跨域 iframe 限制演示:\n\n";
+
+        try {
+          const iframe = document.getElementById("crossOriginIframe");
+          const iframeDoc = iframe.contentDocument;
+          output += "❌ 这行代码不应该执行到";
+        } catch (error) {
+          output += `✅ 预期的安全限制:\n${error.message}\n\n`;
+        }
+
+        output += "📋 跨域限制说明:\n";
+        output += "1. 无法直接访问跨域 iframe 的 document\n";
+        output += "2. 无法直接读取跨域 iframe 的 Cookie\n";
+        output += "3. 需要使用 postMessage 进行安全通信\n";
+        output += "4. SameSite 属性会影响 Cookie 的发送\n\n";
+
+        output += "🔧 解决方案:\n";
+        output += "- 使用 postMessage API 进行通信\n";
+        output += "- 设置正确的 SameSite 属性\n";
+        output += "- 考虑使用 localStorage 或其他存储方式";
+
+        displayResult("crossOriginResult", output);
+      }
+
+      // SameSite 对 iframe 的影响
+      async function demonstrateSameSiteIframe(sameSiteValue) {
+        try {
+          // 通过 API 设置不同 SameSite 值的 Cookie
+          const response = await fetch("/api/cookies/samesite-demo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ mode: sameSiteValue }),
+          });
+
+          const result = await response.json();
+
+          let output = `🔧 SameSite=${sameSiteValue} 对 iframe 的影响:\n\n`;
+          output += `✅ ${result.message}\n\n`;
+
+          switch (sameSiteValue) {
+            case "Strict":
+              output += "📋 Strict 模式:\n";
+              output += "- iframe 中的请求不会发送此 Cookie\n";
+              output += "- 即使是同域 iframe 也会受到限制\n";
+              output += "- 提供最高级别的 CSRF 保护\n";
+              break;
+            case "Lax":
+              output += "📋 Lax 模式:\n";
+              output += "- 同域 iframe 可以接收 Cookie\n";
+              output += "- 跨域 iframe 的 POST 请求不会发送 Cookie\n";
+              output += "- 跨域 iframe 的 GET 导航可能发送 Cookie\n";
+              break;
+            case "None":
+              output += "📋 None 模式:\n";
+              output += "- 允许所有 iframe 接收 Cookie\n";
+              output += "- 必须配合 Secure 属性使用\n";
+              output += "- 需要 HTTPS 环境\n";
+              if (result.note) {
+                output += `\n⚠️ ${result.note}`;
+              }
+              break;
+          }
+
+          displayResult("sameSiteResult", output);
+        } catch (error) {
+          displayResult("sameSiteResult", `❌ 演示失败: ${error.message}`);
+        }
+      }
+
+      // PostMessage 演示
+      function demonstratePostMessage() {
+        let output = "📡 PostMessage 跨框架通信演示:\n\n";
+
+        output += "1. 发送消息到所有 iframe:\n";
+
+        const message = {
+          type: "DEMO_REQUEST",
+          action: "GET_COOKIES",
+          timestamp: Date.now(),
+        };
+
+        // 向所有 iframe 发送消息
+        const iframes = document.querySelectorAll("iframe");
+        iframes.forEach((iframe, index) => {
+          iframe.contentWindow.postMessage(message, "*");
+          output += `   - 已向 iframe ${index + 1} 发送消息\n`;
+        });
+
+        output += "\n2. 等待 iframe 响应...\n";
+        output += "   (查看下方结果或浏览器控制台)\n\n";
+
+        output += "💡 PostMessage 优势:\n";
+        output += "- 安全的跨域通信方式\n";
+        output += "- 可以传递复杂数据结构\n";
+        output += "- 支持双向通信\n";
+        output += "- 不受同源策略限制";
+
+        displayResult("postMessageResult", output);
+      }
+
+      function requestIframeCookies() {
+        const message = {
+          type: "COOKIE_REQUEST",
+          timestamp: Date.now(),
+        };
+
+        // 向所有 iframe 请求 Cookie 信息
+        const iframes = document.querySelectorAll("iframe");
+        iframes.forEach((iframe) => {
+          iframe.contentWindow.postMessage(message, "*");
+        });
+
+        displayResult(
+          "postMessageResult",
+          "📤 已向所有 iframe 请求 Cookie 信息\n等待响应..."
+        );
+      }
+
+      // 监听来自 iframe 的消息
+      window.addEventListener("message", function (event) {
+        console.log("父页面收到消息:", event.data);
+
+        if (event.data.type === "IFRAME_RESPONSE") {
+          let output = `📥 收到 iframe 响应:\n\n`;
+          output += `来源: ${event.data.source}\n`;
+          output += `时间: ${new Date(
+            event.data.timestamp
+          ).toLocaleString()}\n`;
+          output += `数据: ${JSON.stringify(event.data.data, null, 2)}`;
+
+          displayResult("postMessageResult", output);
+        }
+      });
+
+      // 工具函数
+      function displayResult(elementId, data) {
+        const element = document.getElementById(elementId);
+        element.textContent =
+          typeof data === "object" ? JSON.stringify(data, null, 2) : data;
+      }
+
+      // 页面加载完成后的初始化
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("🖼️ iframe Cookie 演示页面已加载");
+
+        // 设置一个父页面 Cookie 用于演示
+        document.cookie =
+          "parent_demo=loaded_" + Date.now() + "; path=/; SameSite=Lax";
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+{
+    "name": "cookie-demo-system",
+    "version": "1.0.0",
+    "description": "Complete Cookie demonstration system with Express backend and HTML frontend",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "nodemon server.js"
+    },
+    "dependencies": {
+        "cookie-parser": "^1.4.6",
+        "cors": "^2.8.5",
+        "express": "^4.18.2"
+    },
+    "devDependencies": {
+        "nodemon": "^3.0.1"
+    },
+    "keywords": [
+        "cookie",
+        "express",
+        "demo",
+        "iframe",
+        "security"
+    ],
+    "author": "Cookie Demo",
+    "license": "MIT",
+    "packageManager": "yarn@4.5.0+sha256.cc00dce5de4f68d11450519a0f69eadf2a1cbe5cc0d8e740bfac817a31d76874"
+}
